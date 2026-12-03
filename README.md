@@ -8,15 +8,15 @@ Projekat se razvija u okviru predmeta **Softverski obrasci i komponente** na Fak
 
 - Python 3.12+
 - Django (web aplikacija, planirano)
-- D3.js (vizualizacija, planirano)
+- D3.js (vizualizacija grafova)
 - pytest (automatsko testiranje)
 
 ## Arhitektura
 
 Projekat je organizovan u nezavisne komponente:
 
-- **API (`graf_lab_api`)** — generički model grafa i interfejsi pluginova.
-- **Core (`graf_lab_core`)** — poslovna logika, pretraga, filtriranje i upravljanje pluginovima.
+- **API (`graf_lab_api`)** — generički model grafa, interfejsi pluginova i konfiguracija vizualizacije.
+- **Core (`graf_lab_core`)** — poslovna logika, pretraga, filtriranje, upravljanje pluginovima i radnim prostorima, kao i podrazumijevana vizualizacija grafa.
 - **Data Source pluginovi** — učitavanje podataka iz JSON i XML dokumenata.
 - **Visualizer pluginovi** — Simple i Block prikaz grafa.
 - **Web aplikacija** — Django korisnički interfejs.
@@ -65,10 +65,16 @@ Opcija `--no-deps` koristi se pri lokalnoj instalaciji Core paketa jer je njegov
 python -m pytest -v
 ```
 
-Trenutni početni testovi provjeravaju da li se API i Core paketi mogu uspješno učitati.
+Automatski testovi obuhvataju model grafa, pretragu, filtriranje, otkrivanje pluginova, komunikaciju između komponenti, upravljanje radnim prostorima i konfiguraciju vizualizacije.
 
 ## Razvoj
 
 Razvoj funkcionalnosti organizuje se kroz GitHub Issues, zasebne feature grane i Pull Requestove.
 
-Početna verzija projekta sadrži konfiguraciju Python paketa i testnog okruženja. Model grafa, Core servisi, pluginovi i web aplikacija biće implementirani u narednim fazama.
+Trenutna verzija projekta sadrži zajednički model grafa, Core servise, mehanizam za otkrivanje pluginova, upravljanje radnim prostorima i API za konfiguraciju i prilagođavanje vizualizacije.
+
+Konkretni Data Source i Visualizer pluginovi, kao i web aplikacija, biće implementirani u narednim fazama razvoja.
+
+## Dokumentacija
+
+- [API za vizualizaciju grafa](docs/visualization-api.md) — konfiguracija podrazumijevane vizualizacije, implementacija sopstvenih vizualizacionih pluginova i primjeri korištenja.
