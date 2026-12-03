@@ -1,0 +1,14 @@
+<people>
+    <person id="ana">
+        <name>Ana</name>
+        <age>25</age>
+        <phone>00111</phone>
+        <phone>00222</phone>
+        <friend ref="marko"/>
+    </person>
+    <person id="marko">
+        <name>Marko</name>
+        <age>30</age>
+        <friend ref="ana"/>
+    </person>
+</people>
