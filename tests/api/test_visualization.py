@@ -7,6 +7,7 @@ from graf_lab_api.visualization import (
     EdgeStyle,
     LabelStyle,
     VisualizationConfig,
+    InteractionConfig
 )
 
 
@@ -361,3 +362,163 @@ def test_visualization_configs_with_different_values_are_not_equal():
     )
 
     assert first != second
+
+# InteractionConfig tests
+
+
+def test_interaction_config_default_values():
+    config = InteractionConfig()
+
+    assert config.pan is True
+    assert config.zoom is True
+    assert config.drag is True
+    assert config.mouseover is True
+
+
+def test_interaction_config_custom_values():
+    config = InteractionConfig(
+        pan=False,
+        zoom=True,
+        drag=False,
+        mouseover=True,
+    )
+
+    assert config.pan is False
+    assert config.zoom is True
+    assert config.drag is False
+    assert config.mouseover is True
+
+
+def test_interaction_config_supports_partial_configuration():
+    config = InteractionConfig(drag=False)
+
+    assert config.pan is True
+    assert config.zoom is True
+    assert config.drag is False
+    assert config.mouseover is True
+
+
+def test_interaction_config_can_disable_all_interactions():
+    config = InteractionConfig(
+        pan=False,
+        zoom=False,
+        drag=False,
+        mouseover=False,
+    )
+
+    assert config.pan is False
+    assert config.zoom is False
+    assert config.drag is False
+    assert config.mouseover is False
+
+
+@pytest.mark.parametrize("field_name", [
+    "pan",
+    "zoom",
+    "drag",
+    "mouseover",
+])
+@pytest.mark.parametrize("value", [
+    None,
+    0,
+    1,
+    "true",
+    "false",
+    [],
+])
+def test_interaction_config_rejects_invalid_values(
+    field_name, value
+):
+    with pytest.raises(ValueError):
+        InteractionConfig(**{field_name: value})
+
+
+def test_interaction_config_is_immutable():
+    config = InteractionConfig()
+
+    with pytest.raises(FrozenInstanceError):
+        config.drag = False
+
+
+def test_visualization_config_has_default_interactions():
+    config = VisualizationConfig()
+
+    assert config.interactions == InteractionConfig()
+
+
+def test_visualization_config_accepts_custom_interactions():
+    interactions = InteractionConfig(
+        drag=False,
+        zoom=False,
+    )
+
+    config = VisualizationConfig(
+        interactions=interactions
+    )
+
+    assert config.interactions is interactions
+
+
+@pytest.mark.parametrize("value", [
+    None,
+    {},
+    "invalid",
+    True,
+])
+def test_visualization_config_rejects_invalid_interactions(
+    value
+):
+    with pytest.raises(TypeError):
+        VisualizationConfig(interactions=value)
+
+
+def test_visualization_config_interactions_are_independent():
+    first = VisualizationConfig()
+    second = VisualizationConfig()
+
+    assert first.interactions is not second.interactions
+
+
+def test_visualization_config_interactions_are_immutable():
+    config = VisualizationConfig()
+
+    with pytest.raises(FrozenInstanceError):
+        config.interactions.zoom = False
+
+# Interaction strategy tests
+
+
+def test_visualization_config_has_no_default_strategy():
+    config = VisualizationConfig()
+
+    assert config.interaction_strategy is None
+
+
+def test_visualization_config_accepts_custom_strategy():
+    config = VisualizationConfig(
+        interaction_strategy="custom-click"
+    )
+
+    assert config.interaction_strategy == "custom-click"
+
+
+@pytest.mark.parametrize("strategy", [
+    "",
+    "   ",
+    123,
+    True,
+    [],
+    {},
+])
+def test_visualization_config_rejects_invalid_strategy(strategy):
+    with pytest.raises(ValueError):
+        VisualizationConfig(interaction_strategy=strategy)
+
+
+def test_visualization_config_strategy_is_immutable():
+    config = VisualizationConfig(
+        interaction_strategy="custom-click"
+    )
+
+    with pytest.raises(FrozenInstanceError):
+        config.interaction_strategy = "another-strategy"

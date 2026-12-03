@@ -16,6 +16,7 @@ from graf_lab_api.visualization import (
     NodeStyle,
     EdgeStyle,
     LabelStyle,
+    InteractionConfig
 )
 
 
@@ -569,3 +570,213 @@ def test_custom_visualizer_does_not_require_configuration():
     plugin = StubCustomVisualizer()
 
     assert not hasattr(plugin, "configure")
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (float("nan"), "nan"),
+        (float("inf"), "inf"),
+        (float("-inf"), "-inf"),
+    ],
+)
+def test_renderer_serializes_non_finite_node_attributes(
+    graph, value, expected
+):
+    graph.get_node("n1").set_attribute("value", value)
+
+    payload = extract_payload(
+        render_default_graph(graph, VisualizationConfig())
+    )
+
+    attributes = payload["graph"]["nodes"][0]["attributes"]
+
+    assert attributes["value"] == expected
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (float("nan"), "nan"),
+        (float("inf"), "inf"),
+        (float("-inf"), "-inf"),
+    ],
+)
+def test_renderer_serializes_non_finite_edge_attributes(
+    graph, value, expected
+):
+    graph.get_edge("e1").set_attribute("value", value)
+
+    payload = extract_payload(
+        render_default_graph(graph, VisualizationConfig())
+    )
+
+    attributes = payload["graph"]["edges"][0]["attributes"]
+
+    assert attributes["value"] == expected
+
+
+def test_renderer_preserves_original_non_finite_attributes(graph):
+    from math import isnan
+
+    node = graph.get_node("n1")
+    edge = graph.get_edge("e1")
+
+    node.set_attribute("value", float("nan"))
+    edge.set_attribute("value", float("inf"))
+
+    render_default_graph(graph, VisualizationConfig())
+
+    assert type(node.attributes_view["value"]) is float
+    assert isnan(node.attributes_view["value"])
+
+    assert type(edge.attributes_view["value"]) is float
+    assert edge.attributes_view["value"] == float("inf")
+
+
+def test_renderer_preserves_finite_numeric_attributes(graph):
+    node = graph.get_node("n1")
+
+    node.set_attribute("integer", 42)
+    node.set_attribute("decimal", 3.14)
+    node.set_attribute("negative", -2.5)
+    node.set_attribute("zero", 0.0)
+
+    payload = extract_payload(
+        render_default_graph(graph, VisualizationConfig())
+    )
+
+    attributes = payload["graph"]["nodes"][0]["attributes"]
+
+    assert attributes["integer"] == 42
+    assert type(attributes["integer"]) is int
+
+    assert attributes["decimal"] == 3.14
+    assert type(attributes["decimal"]) is float
+
+    assert attributes["negative"] == -2.5
+    assert attributes["zero"] == 0.0
+    assert type(attributes["zero"]) is float
+
+def test_renderer_serializes_default_interactions(graph):
+    payload = extract_payload(
+        render_default_graph(
+            graph, VisualizationConfig()
+        )
+    )
+
+    assert payload["config"]["interactions"] == {
+        "pan": True,
+        "zoom": True,
+        "drag": True,
+        "mouseover": True,
+    }
+
+
+def test_renderer_serializes_custom_interactions(graph):
+    config = VisualizationConfig(
+        interactions=InteractionConfig(
+            pan=False,
+            drag=False,
+        )
+    )
+
+    payload = extract_payload(
+        render_default_graph(graph, config)
+    )
+
+    assert payload["config"]["interactions"] == {
+        "pan": False,
+        "zoom": True,
+        "drag": False,
+        "mouseover": True,
+    }
+
+# Interaction strategy rendering tests
+
+
+def test_renderer_omits_default_strategy_attribute(graph):
+    html = render_default_graph(
+        graph, VisualizationConfig()
+    )
+
+    parser = VisualizationHTMLParser()
+    parser.feed(html)
+
+    _, attributes = parser.elements[0]
+
+    assert "data-interaction-strategy" not in attributes
+
+
+def test_renderer_includes_custom_strategy_attribute(graph):
+    config = VisualizationConfig(
+        interaction_strategy="custom-click"
+    )
+
+    html = render_default_graph(graph, config)
+
+    parser = VisualizationHTMLParser()
+    parser.feed(html)
+
+    _, attributes = parser.elements[0]
+
+    assert (
+        attributes["data-interaction-strategy"]
+        == "custom-click"
+    )
+
+
+def test_renderer_serializes_interaction_strategy(graph):
+    config = VisualizationConfig(
+        interaction_strategy="custom-click"
+    )
+
+    payload = extract_payload(
+        render_default_graph(graph, config)
+    )
+
+    assert (
+        payload["config"]["interaction_strategy"]
+        == "custom-click"
+    )
+
+
+def test_renderer_escapes_interaction_strategy(graph):
+    strategy = 'custom" <example> &'
+
+    config = VisualizationConfig(
+        interaction_strategy=strategy
+    )
+
+    html = render_default_graph(graph, config)
+
+    parser = VisualizationHTMLParser()
+    parser.feed(html)
+
+    assert len(parser.elements) == 1
+    assert "<example>" not in html
+
+    _, attributes = parser.elements[0]
+
+    assert attributes["data-interaction-strategy"] == strategy
+
+
+def test_configurable_visualizer_selects_interaction_strategy(graph):
+
+    class CustomStrategyVisualizer(ConfigurableVisualizerPlugin):
+
+        def configure(self):
+            return VisualizationConfig(
+                interaction_strategy="custom-click"
+            )
+
+    html = CustomStrategyVisualizer().render(graph)
+
+    parser = VisualizationHTMLParser()
+    parser.feed(html)
+
+    _, attributes = parser.elements[0]
+
+    assert (
+        attributes["data-interaction-strategy"]
+        == "custom-click"
+    )

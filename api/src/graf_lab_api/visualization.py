@@ -73,6 +73,19 @@ class LabelStyle:
         _validate_color(self.color)
         _validate_positive_number(self.font_size, "Font size")
 
+@dataclass(frozen=True)
+class InteractionConfig:
+    """Configure the default graph interactions."""
+
+    pan: bool = True
+    zoom: bool = True
+    drag: bool = True
+    mouseover: bool = True
+
+    def __post_init__(self):
+        for name in ("pan", "zoom", "drag", "mouseover"):
+            if type(getattr(self, name)) is not bool:
+                raise ValueError(f"{name} must be a boolean")
 
 @dataclass(frozen=True)
 class VisualizationConfig:
@@ -84,6 +97,10 @@ class VisualizationConfig:
     edge_label: LabelStyle = field(
         default_factory=lambda: LabelStyle(visible=False)
     )
+    interactions: InteractionConfig = field(
+        default_factory=InteractionConfig
+    )
+    interaction_strategy: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.node, NodeStyle):
@@ -97,3 +114,15 @@ class VisualizationConfig:
 
         if not isinstance(self.edge_label, LabelStyle):
             raise TypeError("edge_label must be a LabelStyle")
+
+        if not isinstance(self.interactions, InteractionConfig):
+            raise TypeError(
+                "interactions must be an InteractionConfig"
+            )
+        if self.interaction_strategy is not None and (
+            not isinstance(self.interaction_strategy, str)
+            or not self.interaction_strategy.strip()
+        ):
+            raise ValueError(
+                "Interaction strategy must be a non-empty string or None"
+            )

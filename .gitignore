@@ -33,3 +33,6 @@ Thumbs.db
 
 # Django local database
 db.sqlite3
+
+# Generated visualization demo
+demo_visualization.html
