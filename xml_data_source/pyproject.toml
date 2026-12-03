@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graf-lab-xml"
+version = "0.1.0"
+description = "XML data source plugin for Graf Lab"
+requires-python = ">=3.12"
+dependencies = ["graf-lab-api>=0.1.0"]
+
+[project.entry-points."graf_lab.data_sources"]
+xml = "graf_lab_xml:XMLDataSourcePlugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
