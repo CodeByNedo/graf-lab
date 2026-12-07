@@ -28,6 +28,7 @@ class NodeStyle:
     shape: Literal["circle", "rectangle"] = "circle"
     color: str = "#3498db"
     size: float = 20.0
+    show_attributes: bool = False
 
     def __post_init__(self):
         if self.shape not in ("circle", "rectangle"):
@@ -35,6 +36,8 @@ class NodeStyle:
 
         _validate_color(self.color)
         _validate_positive_number(self.size, "Node size")
+        if type(self.show_attributes) is not bool:
+            raise ValueError("Attribute visibility must be a boolean")
 
 
 @dataclass(frozen=True)

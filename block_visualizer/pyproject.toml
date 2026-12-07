@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graf-lab-block-visualizer"
+version = "0.1.0"
+description = "Block graph visualizer for Graf Lab"
+requires-python = ">=3.12"
+dependencies = ["graf-lab-api>=0.1.0"]
+
+[project.entry-points."graf_lab.visualizers"]
+block = "graf_lab_block:BlockVisualizerPlugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
