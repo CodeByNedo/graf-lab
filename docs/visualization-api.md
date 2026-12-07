@@ -31,6 +31,7 @@ class ExampleVisualizer(ConfigurableVisualizerPlugin):
 | `node` | `shape` | `circle` | Oblik: `circle` ili `rectangle` |
 | `node` | `color` | `#3498db` | Boja čvora |
 | `node` | `size` | `20.0` | Poluprečnik ili polovina stranice kvadrata |
+| `node` | `show_attributes` | `False` | Prikaz atributa unutar pravougaonika, sa veličinom prilagođenom sadržaju |
 | `edge` | `color` | `#555555` | Boja grane |
 | `edge` | `width` | `1.5` | Debljina grane |
 | `node_label`, `edge_label` | `visible` | `True`, `False` | Vidljivost oznaka čvorova i grana |
@@ -169,7 +170,7 @@ Za pokretanje demonstracije potrebna je internet konekcija zbog učitavanja D3.j
 
 Renderer podržava osnovni force-directed prikaz i konfigurabilne interakcije mišem.
 
-Prikaz smjera grana, zasebno iscrtavanje paralelnih grana i petlji, prikaz detalja objekata pri prelasku mišem, kompletni prikazi grafa i integracija sa web aplikacijom ostaju za naredne faze razvoja.
+Renderer prikazuje smjer grana, odvaja suprotne grane i podržava petlje. Prikaz više paralelnih grana u istom smjeru, detalji objekata pri prelasku mišem, kompletni prikazi grafa i integracija sa web aplikacijom ostaju za naredne faze razvoja.
 
 Registracija sopstvene strategije i povezivanje ponašanja prilagođenog HTML prikaza u demonstracionom primjeru obavljaju se direktno u demonstracionoj stranici.
 
