@@ -20,3 +20,8 @@ graf_lab_core = [
     "static/graf_lab/css/*.css",
     "static/graf_lab/js/*.js",
 ]
+graf_lab_web = [
+    "templates/graf_lab/*.html",
+    "static/graf_lab/css/*.css",
+    "static/graf_lab/js/*.js",
+]
