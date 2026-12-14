@@ -2,6 +2,10 @@
     "use strict";
 
     const interactionStrategies = new Map();
+    const MIN_ZOOM = 0.005;
+    const MAX_ZOOM = 8;
+    const LAYOUT_ITERATIONS = 300;
+    const FIT_PADDING = 64;
 
     function registerInteractionStrategy(name, strategy) {
         if (typeof name !== "string" || !name.trim()) {
@@ -57,7 +61,7 @@
         // Pan and zoom
         if (interactions.pan || interactions.zoom) {
             const zoomBehavior = d3.zoom()
-                .scaleExtent([0.2, 5])
+                .scaleExtent([MIN_ZOOM, MAX_ZOOM])
                 .filter(event => {
                     if (
                         event.type === "wheel" ||
@@ -77,6 +81,7 @@
                 });
 
             svg.call(zoomBehavior);
+            context.zoomBehavior = zoomBehavior;
         }
 
         // Node dragging
@@ -91,16 +96,14 @@
                     node.fy = node.y;
                 })
                 .on("drag", (event, node) => {
+                    // Fixed coordinates keep the node where the user drops it.
                     node.fx = event.x;
                     node.fy = event.y;
                 })
-                .on("end", (event, node) => {
+                .on("end", event => {
                     if (!event.active) {
                         simulation.alphaTarget(0);
                     }
-
-                    node.fx = null;
-                    node.fy = null;
                 });
 
             nodeGroups
@@ -111,18 +114,16 @@
         // Mouseover highlighting
         if (interactions.mouseover) {
             nodeGroups
-                .on("mouseenter", function () {
-                    d3.select(this)
-                        .select("circle, rect")
-                        .attr("stroke", "#333333")
-                        .attr("stroke-width", 3);
+                .on("mouseenter.highlight", function () {
+                    d3.select(this).classed("is-hovered", true);
                 })
-                .on("mouseleave", function () {
-                    d3.select(this)
-                        .select("circle, rect")
-                        .attr("stroke", null)
-                        .attr("stroke-width", null);
+                .on("mouseleave.highlight", function () {
+                    d3.select(this).classed("is-hovered", false);
                 });
+            nodeGroups.append("title").text(node => [
+                `ID: ${node.id}`,
+                ...Object.entries(node.attributes).map(([name, value]) => `${name}: ${value}`),
+            ].join("\n"));
         }
     }
 
@@ -140,7 +141,7 @@
             }
 
             const text = group.append("text")
-                .attr("fill", config.node_label.color)
+                .attr("fill", `var(--graf-lab-node-text, ${config.node_label.color})`)
                 .attr("font-size", config.node_label.font_size);
             text.selectAll("tspan")
                 .data(lines)
@@ -162,40 +163,18 @@
                 .attr("width", node.blockWidth)
                 .attr("height", node.blockHeight)
                 .attr("rx", 6)
-                .attr("fill", config.node.color)
-                .attr("stroke", config.edge.color);
+                .attr("fill", `var(--graf-lab-node-fill, ${config.node.color})`)
+                .attr("stroke", `var(--graf-lab-node-border, ${config.edge.color})`);
+            if (config.node_label.visible && lines.length > 1) {
+                const y = -node.blockHeight / 2 + padding + lineHeight;
+                group.append("line")
+                    .attr("x1", -node.blockWidth / 2)
+                    .attr("x2", node.blockWidth / 2)
+                    .attr("y1", y)
+                    .attr("y2", y)
+                    .attr("stroke", `var(--graf-lab-node-border, ${config.edge.color})`);
+            }
         });
-    }
-
-    function nodeBoundary(node, dx, dy, size) {
-        const distance = Math.hypot(dx, dy) || 1;
-        const scale = node.blockWidth === undefined
-            ? size / distance
-            : Math.min(
-                node.blockWidth / (2 * Math.abs(dx) || Number.EPSILON),
-                node.blockHeight / (2 * Math.abs(dy) || Number.EPSILON)
-            );
-        return [node.x + dx * scale, node.y + dy * scale];
-    }
-
-    function edgePath(edge, size, reciprocal) {
-        const source = edge.source;
-        const target = edge.target;
-        if (source === target) {
-            const radius = Math.max(source.blockWidth || size * 2, source.blockHeight || size * 2) * 0.6;
-            const start = nodeBoundary(source, 1, -1, size);
-            const end = nodeBoundary(source, -1, -1, size);
-            return `M${start} C${source.x + radius},${source.y - radius * 2} ${source.x - radius},${source.y - radius * 2} ${end}`;
-        }
-        const dx = target.x - source.x;
-        const dy = target.y - source.y;
-        const distance = Math.hypot(dx, dy) || 1;
-        const bend = reciprocal ? 35 : 0;
-        const cx = (source.x + target.x) / 2 - dy / distance * bend;
-        const cy = (source.y + target.y) / 2 + dx / distance * bend;
-        const start = nodeBoundary(source, cx - source.x, cy - source.y, size);
-        const end = nodeBoundary(target, cx - target.x, cy - target.y, size);
-        return `M${start} Q${cx},${cy} ${end}`;
     }
 
     function renderDefaultGraph(
@@ -213,6 +192,12 @@
 
         const nodes = graph.nodes.map(node => ({ ...node }));
         const edges = graph.edges.map(edge => ({ ...edge }));
+        GrafLabGeometry.prepareEdges(edges);
+        let spacing = 100;
+
+        // Re-rendering a container replaces the previous simulation and drawing.
+        if (container.grafLabContext) container.grafLabContext.simulation.stop();
+        d3.select(container).selectAll("svg").remove();
 
         const svg = d3.select(container)
             .append("svg")
@@ -235,9 +220,8 @@
                 .attr("orient", "auto")
                 .append("path")
                 .attr("d", "M0,-5L10,0L0,5")
-                .attr("fill", config.edge.color);
+                .attr("fill", `var(--graf-lab-edge-color, ${config.edge.color})`);
         }
-        const connections = new Set(edges.map(edge => JSON.stringify([edge.source, edge.target])));
 
         const links = viewport.append("g")
             .attr("class", "graf-lab-edges")
@@ -246,7 +230,7 @@
             .join("path")
             .attr("fill", "none")
             .attr("marker-end", graph.directed ? `url(#${markerId})` : null)
-            .attr("stroke", config.edge.color)
+            .attr("stroke", `var(--graf-lab-edge-color, ${config.edge.color})`)
             .attr("stroke-width", config.edge.width);
 
         const nodeGroups = viewport.append("g")
@@ -262,21 +246,25 @@
         } else if (config.node.shape === "circle") {
             nodeGroups.append("circle")
                 .attr("r", config.node.size)
-                .attr("fill", config.node.color);
+                .attr("fill", `var(--graf-lab-node-fill, ${config.node.color})`);
         } else {
             nodeGroups.append("rect")
                 .attr("x", -config.node.size)
                 .attr("y", -config.node.size)
                 .attr("width", config.node.size * 2)
                 .attr("height", config.node.size * 2)
-                .attr("fill", config.node.color);
+                .attr("fill", `var(--graf-lab-node-fill, ${config.node.color})`);
+            nodes.forEach(node => {
+                node.blockWidth = config.node.size * 2;
+                node.blockHeight = config.node.size * 2;
+            });
         }
 
         if (config.node_label.visible && !showBlocks) {
             nodeGroups.append("text")
                 .attr("text-anchor", "middle")
                 .attr("y", config.node.size + config.node_label.font_size)
-                .attr("fill", config.node_label.color)
+                .attr("fill", `var(--graf-lab-node-text, ${config.node_label.color})`)
                 .attr("font-size", config.node_label.font_size)
                 .text(node => resolveLabel(node, config.node_label));
         }
@@ -287,29 +275,25 @@
             .data(config.edge_label.visible ? edges : [])
             .join("text")
             .attr("text-anchor", "middle")
-            .attr("fill", config.edge_label.color)
+            .attr("fill", `var(--graf-lab-node-text, ${config.edge_label.color})`)
             .attr("font-size", config.edge_label.font_size)
             .text(edge => resolveLabel(edge, config.edge_label));
 
+        const radius = node => GrafLabGeometry.nodeRadius(node, config.node.size);
+        const linkForce = d3.forceLink(edges)
+            .id(node => node.id)
+            .distance(edge => radius(edge.source) + radius(edge.target) + spacing);
+        const collisionForce = d3.forceCollide(node => radius(node) + spacing / 3)
+            .iterations(3);
         const simulation = d3.forceSimulation(nodes)
-            .force("link", d3.forceLink(edges)
-                .id(node => node.id)
-                .distance(showBlocks ? 260 : 120))
+            .force("link", linkForce)
             .force("charge", d3.forceManyBody()
-                .strength(-300))
+                .strength(-450))
             .force("center", d3.forceCenter(width / 2, height / 2))
-            .force("collision", d3.forceCollide(node => (
-                showBlocks
-                    ? Math.hypot(node.blockWidth, node.blockHeight) / 2 + 16
-                    : config.node.size + 10
-            )));
+            .force("collision", collisionForce);
 
-        simulation.on("tick", () => {
-            links.attr("d", edge => edgePath(
-                edge,
-                config.node.size,
-                graph.directed && connections.has(JSON.stringify([edge.target.id, edge.source.id]))
-            ));
+        function draw() {
+            links.attr("d", edge => GrafLabGeometry.edgePath(edge, config.node.size));
 
             nodeGroups.attr(
                 "transform",
@@ -319,7 +303,46 @@
             edgeLabels
                 .attr("x", edge => (edge.source.x + edge.target.x) / 2)
                 .attr("y", edge => (edge.source.y + edge.target.y) / 2 - 5);
-        });
+        }
+        simulation.on("tick", draw);
+
+        function arrange() {
+            // Start with enough room for all node sizes, including disconnected nodes.
+            const columns = Math.ceil(Math.sqrt(nodes.length)) || 1;
+            const largestRadius = d3.max(nodes, radius) ?? 0;
+            const cell = largestRadius * 2 + spacing;
+            nodes.forEach((node, index) => {
+                node.fx = null;
+                node.fy = null;
+                node.x = (index % columns) * cell;
+                node.y = Math.floor(index / columns) * cell;
+                node.vx = 0;
+                node.vy = 0;
+            });
+            simulation.stop().alpha(1).tick(LAYOUT_ITERATIONS);
+            draw();
+        }
+
+        function fit() {
+            if (!nodes.length) return;
+            const bounds = viewport.node().getBBox();
+            const viewWidth = container.clientWidth || width;
+            const viewHeight = container.clientHeight || height;
+            const scale = Math.max(MIN_ZOOM, Math.min(
+                1.5,
+                Math.max(1, viewWidth - FIT_PADDING) / Math.max(1, bounds.width),
+                Math.max(1, viewHeight - FIT_PADDING) / Math.max(1, bounds.height)
+            ));
+            const transform = d3.zoomIdentity
+                .translate(viewWidth / 2, viewHeight / 2)
+                .scale(scale)
+                .translate(-bounds.x - bounds.width / 2, -bounds.y - bounds.height / 2);
+            if (context.zoomBehavior) {
+                svg.call(context.zoomBehavior.transform, transform);
+            } else {
+                viewport.attr("transform", transform);
+            }
+        }
 
         const context = {
             svg,
@@ -327,9 +350,29 @@
             nodeGroups,
             simulation,
             config,
+            nodes,
+            fit,
+            setSpacing(value) {
+                if (!Number.isFinite(value) || value <= 0) {
+                    throw new RangeError("Spacing must be a positive finite number");
+                }
+                spacing = value;
+                linkForce.distance(edge => radius(edge.source) + radius(edge.target) + spacing);
+                collisionForce.radius(node => radius(node) + spacing / 3);
+                arrange();
+                fit();
+            },
+            resize(newWidth, newHeight) {
+                svg.attr("viewBox", [0, 0, newWidth, newHeight]);
+                simulation.force("center", d3.forceCenter(newWidth / 2, newHeight / 2));
+                fit();
+            },
         };
 
+        arrange();
         applyInteractions(context);
+        if (!container.dataset.interactionStrategy) fit();
+        container.grafLabContext = context;
 
         return context;
     }

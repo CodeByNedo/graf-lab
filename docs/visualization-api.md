@@ -138,10 +138,12 @@ Zajednički statički resursi uključeni su u instalacioni paket platforme:
 ```text
 platform/src/graf_lab_core/static/graf_lab/
 ├── css/visualization.css
-└── js/visualization.js
+└── js/
+    ├── graph_geometry.js
+    └── visualization.js
 ```
 
-Stranica učitava CSS i D3.js verzije 7, a zatim `visualization.js`. Nakon registracije potrebnih strategija i umetanja HTML sadržaja, podrazumijevani prikazi inicijalizuju se na sljedeći način:
+Stranica učitava CSS i D3.js verzije 7, zatim `graph_geometry.js` i `visualization.js`. Nakon registracije potrebnih strategija i umetanja HTML sadržaja, podrazumijevani prikazi inicijalizuju se na sljedeći način:
 
 ```javascript
 document.querySelectorAll(".graf-lab-visualization").forEach(container => {
@@ -170,7 +172,7 @@ Za pokretanje demonstracije potrebna je internet konekcija zbog učitavanja D3.j
 
 Renderer podržava osnovni force-directed prikaz i konfigurabilne interakcije mišem.
 
-Renderer prikazuje smjer grana, odvaja suprotne grane i podržava petlje. Prikaz više paralelnih grana u istom smjeru, detalji objekata pri prelasku mišem, kompletni prikazi grafa i integracija sa web aplikacijom ostaju za naredne faze razvoja.
+Renderer prikazuje smjer grana i odvaja suprotne grane, paralelne grane i višestruke petlje. Web aplikacija dodaje panel sa detaljima čvora, kontrole uvećanja, uklapanje grafa i podešavanje razmaka. Tree View, Bird View i njihova sinhronizacija ostaju zasebni zadaci.
 
 Registracija sopstvene strategije i povezivanje ponašanja prilagođenog HTML prikaza u demonstracionom primjeru obavljaju se direktno u demonstracionoj stranici.
 
