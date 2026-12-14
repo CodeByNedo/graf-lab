@@ -37,6 +37,7 @@ def main():
     {plugin.render(graph)}
     <h2>Prazan graf</h2>
     {plugin.render(Graph())}
+    <script src="../platform/src/graf_lab_core/static/graf_lab/js/graph_geometry.js"></script>
     <script src="../platform/src/graf_lab_core/static/graf_lab/js/visualization.js"></script>
     <script>
         document.querySelectorAll('.graf-lab-visualization').forEach(container => {{
