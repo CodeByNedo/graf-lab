@@ -8,7 +8,8 @@ from django.apps import apps
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, SimpleTestCase, override_settings
 
-from graf_lab_api.plugins import VisualizerPlugin
+from graf_lab_api.plugins import ConfigurableVisualizerPlugin, VisualizerPlugin
+from graf_lab_api.visualization import VisualizationConfig
 from graf_lab_block import BlockVisualizerPlugin
 from graf_lab_core.workspace_manager import WorkspaceManager
 from graf_lab_xml import XMLDataSourcePlugin
@@ -17,6 +18,11 @@ from graf_lab_xml import XMLDataSourcePlugin
 class BrokenVisualizer(VisualizerPlugin):
     def render(self, graph):
         raise ValueError("Rendering failed")
+
+
+class CircleVisualizer(ConfigurableVisualizerPlugin):
+    def configure(self):
+        return VisualizationConfig()
 
 
 @override_settings(ALLOWED_HOSTS=["testserver"])
@@ -136,6 +142,21 @@ class GraphLoaderTests(SimpleTestCase):
         response = self.client.post("/visualizer/", {"visualizer": "missing"})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.app.workspace_visualizers[workspace.id], "block")
+
+    def test_changing_visualizer_preserves_workspace_graph(self):
+        self.load()
+        workspace = self.app.manager.active_workspace
+        graph = workspace.current_graph
+        self.visualizers["circle"] = CircleVisualizer()
+
+        response = self.client.post("/visualizer/", {"visualizer": "circle"}, follow=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIs(self.app.manager.active_workspace, workspace)
+        self.assertIs(workspace.current_graph, graph)
+        self.assertEqual(self.app.workspace_visualizers[workspace.id], "circle")
+        self.assertContains(response, 'id="fit-graph"')
+        self.assertContains(response, 'id="graph-spacing"')
 
     def test_no_plugins_shows_installation_message(self):
         self.sources.clear()

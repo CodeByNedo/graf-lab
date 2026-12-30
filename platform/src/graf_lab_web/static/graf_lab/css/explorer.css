@@ -10,6 +10,11 @@
     --primary: #3278e8;
     --dots: #202a3a;
     --error: #ffb4b4;
+    --graf-lab-node-fill: #14243b;
+    --graf-lab-node-border: #3b5d8c;
+    --graf-lab-node-text: #dfe9f8;
+    --graf-lab-edge-color: #8399b8;
+    --graf-lab-hover-color: #75acff;
 }
 
 :root[data-theme="light"] {
@@ -24,6 +29,11 @@
     --primary: #246bd7;
     --dots: #d9e1ee;
     --error: #a21b2d;
+    --graf-lab-node-fill: #eef5ff;
+    --graf-lab-node-border: #9db4d4;
+    --graf-lab-node-text: #1c293b;
+    --graf-lab-edge-color: #526a89;
+    --graf-lab-hover-color: #246bd7;
 }
 
 * {
@@ -530,5 +540,82 @@ input[type="radio"] {
     }
     .field-row {
         gap: 10px;
+    }
+}
+
+.graph-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: calc(100% - 32px);
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+}
+.graph-controls label,
+.graph-controls output {
+    font-size: 12px;
+    color: var(--muted);
+}
+#zoom-level {
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+#graph-spacing {
+    width: 110px;
+    accent-color: var(--primary);
+}
+#spacing-value {
+    min-width: 24px;
+    font-variant-numeric: tabular-nums;
+}
+.node-details {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: min(300px, calc(100% - 32px));
+    max-height: calc(100% - 110px);
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 8px 28px #0002;
+    pointer-events: none;
+}
+.node-details h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.node-details dl {
+    display: grid;
+    grid-template-columns: minmax(60px, 1fr) minmax(0, 2fr);
+    gap: 8px 12px;
+    margin: 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.node-details dt {
+    color: var(--muted);
+}
+.node-details dd {
+    margin: 0;
+}
+@media (max-width: 580px) {
+    .graph-controls {
+        left: 8px;
+        bottom: 8px;
+        gap: 5px;
+        max-width: calc(100% - 16px);
+    }
+    #graph-spacing {
+        width: 70px;
     }
 }

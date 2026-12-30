@@ -71,17 +71,12 @@
     }
 
     const graphContainer = document.querySelector(".graf-lab-visualization");
+    const graphControls = document.querySelector(".graph-controls");
+    if (graphControls) graphControls.hidden = !graphContainer;
     if (graphContainer) {
         try {
             const context = GrafLabVisualization.renderDefaultGraph(graphContainer);
-            const resize = new ResizeObserver(() => {
-                const width = graphContainer.clientWidth;
-                const height = graphContainer.clientHeight;
-                context.svg.attr("viewBox", [0, 0, width, height]);
-                context.simulation.force("center", d3.forceCenter(width / 2, height / 2));
-                context.simulation.alpha(0.3).restart();
-            });
-            resize.observe(graphContainer);
+            new GrafLabMainView(graphContainer, context);
         } catch (error) {
             console.error(error);
             const message = document.getElementById("render-error");

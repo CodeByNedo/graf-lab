@@ -133,6 +133,7 @@ def main() -> None:
     <h2>Custom visualization</h2>
     {custom_html}
 
+  <script src="../platform/src/graf_lab_core/static/graf_lab/js/graph_geometry.js"></script>
   <script src="../platform/src/graf_lab_core/static/graf_lab/js/visualization.js"></script>
 
     <script>

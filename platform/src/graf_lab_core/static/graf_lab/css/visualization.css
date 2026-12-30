@@ -15,3 +15,15 @@
     user-select: none;
     pointer-events: none;
 }
+
+.graf-lab-node.is-hovered > rect,
+.graf-lab-node.is-hovered > circle,
+.graf-lab-node:focus > rect,
+.graf-lab-node:focus > circle {
+    stroke: var(--graf-lab-hover-color, #333333);
+    stroke-width: 3px;
+}
+
+.graf-lab-node:focus {
+    outline: none;
+}

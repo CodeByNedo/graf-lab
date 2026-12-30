@@ -29,6 +29,18 @@ poruka o grešci, a prethodni workspace ostaje sačuvan.
 
 Sunce i mesec u gornjem desnom uglu menjaju temu. Izbor se pamti u browseru.
 
+## Rad sa grafom
+
+Platno se pomera prevlačenjem praznog prostora. Točkić miša i dugmad **+** i
+**−** menjaju uvećanje, a **Uklopi graf** vraća ceo graf u vidljivo područje.
+Čvorovi se mogu prevlačiti; detalji čvora prikazuju se prelaskom miša ili
+izborom čvora tasterom Tab.
+
+Klizač **Razmak** ponovo raspoređuje čvorove i uklapa graf u platno. Koristan
+je za veće skupove i grafove sa više nepovezanih delova. Tada se poništavaju
+ručno zadate pozicije čvorova. Izbor vizualizatora menja prikaz istog grafa;
+ponuđeni su samo instalirani pluginovi.
+
 ## Napomene
 
 - Uneta putanja odnosi se na računar na kom radi server. Relativne putanje računaju se od direktorijuma iz kog je pokrenut.
@@ -41,5 +53,6 @@ Sunce i mesec u gornjem desnom uglu menjaju temu. Izbor se pamti u browseru.
 python graph_explorer/manage.py check
 python graph_explorer/manage.py test graf_lab_web
 python -m pytest -q
+node --test tests/javascript/test_graph_geometry.cjs
 ```
 
