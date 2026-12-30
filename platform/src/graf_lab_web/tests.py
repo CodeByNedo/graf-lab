@@ -136,6 +136,59 @@ class GraphLoaderTests(SimpleTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIs(self.app.manager.active_workspace, previous)
 
+    def test_closing_inactive_workspace_preserves_active_graph(self):
+        self.load()
+        first = self.app.manager.active_workspace
+        self.load()
+        active = self.app.manager.active_workspace
+
+        response = self.client.post("/close/", {"workspace": first.id})
+
+        self.assertRedirects(response, "/")
+        self.assertIs(self.app.manager.active_workspace, active)
+        self.assertNotIn(first.id, self.app.manager.workspaces_view)
+        self.assertNotIn(first.id, self.app.workspace_names)
+        self.assertNotIn(first.id, self.app.workspace_visualizers)
+
+    def test_closing_active_workspace_selects_another(self):
+        self.load()
+        first = self.app.manager.active_workspace
+        first.search("Ana")
+        self.load()
+        active = self.app.manager.active_workspace
+
+        response = self.client.post("/close/", {"workspace": active.id})
+
+        self.assertRedirects(response, "/")
+        self.assertIs(self.app.manager.active_workspace, first)
+        self.assertEqual(first.query_history, (("search", "Ana"),))
+
+    def test_closing_last_workspace_returns_empty_canvas(self):
+        self.load()
+        workspace = self.app.manager.active_workspace
+
+        response = self.client.post("/close/", {"workspace": workspace.id}, follow=True)
+
+        self.assertIsNone(self.app.manager.active_workspace)
+        self.assertContains(response, "Prostor za vaše podatke")
+        self.assertNotContains(response, 'id="bird-view"')
+        self.assertEqual(self.app.workspace_names, {})
+        self.assertEqual(self.app.workspace_visualizers, {})
+
+    def test_closing_unknown_workspace_preserves_current_selection(self):
+        self.load()
+        active = self.app.manager.active_workspace
+        response = self.client.post("/close/", {"workspace": "missing"})
+        self.assertContains(response, "Izabrani radni prostor ne postoji.", status_code=400)
+        self.assertIs(self.app.manager.active_workspace, active)
+
+    def test_closing_workspace_requires_post_and_csrf(self):
+        self.load()
+        self.assertEqual(self.client.get("/close/").status_code, 405)
+        client = Client(enforce_csrf_checks=True)
+        self.assertEqual(client.post("/close/", {}).status_code, 403)
+        self.assertEqual(len(self.app.manager.workspaces_view), 1)
+
     def test_missing_visualizer_keeps_previous_choice(self):
         self.load()
         workspace = self.app.manager.active_workspace

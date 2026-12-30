@@ -13,6 +13,7 @@
     <script defer src="{% static 'graf_lab/js/graph_geometry.js' %}"></script>
     <script defer src="{% static 'graf_lab/js/visualization.js' %}"></script>
     <script defer src="{% static 'graf_lab/js/main_view.js' %}"></script>
+    <script defer src="{% static 'graf_lab/js/bird_view.js' %}"></script>
     <script defer src="{% static 'graf_lab/js/explorer.js' %}"></script>
 </head>
 <body>
@@ -49,9 +50,10 @@
         </header>
         <nav class="workspace-bar" aria-label="Radni prostori">
             {% for item in workspaces %}
-                <form action="{% url 'graf_lab_web:select' %}" method="post">
+                <form class="workspace-item {% if workspace.id == item.id %}active{% endif %}" action="{% url 'graf_lab_web:select' %}" method="post">
                     {% csrf_token %}<input type="hidden" name="workspace" value="{{ item.id }}">
                     <button class="workspace-tab {% if workspace.id == item.id %}active{% endif %}" type="submit" {% if workspace.id == item.id %}aria-current="true"{% endif %} title="{{ item.name }}">{{ item.name }}</button>
+                    <button class="workspace-close" type="submit" formaction="{% url 'graf_lab_web:close' %}" aria-label="Zatvori {{ item.name }}" title="Zatvori radni prostor">×</button>
                 </form>
             {% empty %}
                 <span>Radni prostor</span><span class="workspace-hint">Nema učitanih grafova</span>
@@ -75,6 +77,9 @@
                 <aside id="node-details" class="node-details" hidden aria-live="polite" aria-label="Detalji čvora">
                     <h2>Detalji čvora</h2>
                     <dl></dl>
+                </aside>
+                <aside id="bird-view" class="bird-view" hidden aria-label="Bird View">
+                    <h2>Mapa grafa</h2>
                 </aside>
             {% else %}
                 <div class="empty-state">

@@ -211,6 +211,36 @@ select {
     color: var(--text);
 }
 
+.workspace-item {
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+    border-bottom: 2px solid transparent;
+}
+
+.workspace-item.active {
+    border-bottom-color: var(--blue);
+    background: var(--raised);
+}
+
+.workspace-item .workspace-tab {
+    border-bottom: 0;
+    padding-right: 8px;
+}
+
+.workspace-close {
+    width: 30px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.workspace-close:hover {
+    color: var(--text);
+    background: var(--border);
+}
+
 .workspace-tab.active {
     color: var(--blue);
     border-bottom-color: var(--blue);
@@ -607,6 +637,61 @@ input[type="radio"] {
 }
 .node-details dd {
     margin: 0;
+}
+
+.bird-view {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 210px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    pointer-events: none;
+}
+
+.bird-view h2 {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.bird-view svg {
+    display: block;
+    width: 100%;
+    height: 125px;
+}
+
+.bird-view-area {
+    fill: var(--blue);
+    fill-opacity: 0.12;
+    stroke: var(--blue);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+}
+
+.bird-view-node > rect,
+.bird-view-node > circle {
+    fill: var(--blue);
+    stroke: none;
+}
+
+.bird-view-node > line {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .bird-view {
+        right: 8px;
+        bottom: 82px;
+        width: 156px;
+    }
+
+    .bird-view svg {
+        height: 95px;
+    }
 }
 @media (max-width: 580px) {
     .graph-controls {
