@@ -77,6 +77,7 @@
         try {
             const context = GrafLabVisualization.renderDefaultGraph(graphContainer);
             new GrafLabMainView(graphContainer, context);
+            new GrafLabBirdView(document.getElementById("bird-view"), context);
         } catch (error) {
             console.error(error);
             const message = document.getElementById("render-error");

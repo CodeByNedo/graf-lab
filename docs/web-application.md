@@ -24,7 +24,8 @@ Aplikaciju otvoriti na [127.0.0.1:8000](http://127.0.0.1:8000/).
 4. Potvrditi učitavanje. Graf se otvara u novom workspace-u.
 
 Ponovnim učitavanjem dodaje se novi workspace. Prebacivanje između njih
-obavlja se kroz kartice iznad platna. Ako učitavanje ne uspe, prikazuje se
+obavlja se kroz kartice iznad platna. Dugme **×** na kartici zatvara taj
+workspace. Zatvaranjem poslednjeg vraća se prazno platno. Ako učitavanje ne uspe, prikazuje se
 poruka o grešci, a prethodni workspace ostaje sačuvan.
 
 Sunce i mesec u gornjem desnom uglu menjaju temu. Izbor se pamti u browseru.
@@ -40,6 +41,11 @@ Klizač **Razmak** ponovo raspoređuje čvorove i uklapa graf u platno. Koristan
 je za veće skupove i grafove sa više nepovezanih delova. Tada se poništavaju
 ručno zadate pozicije čvorova. Izbor vizualizatora menja prikaz istog grafa;
 ponuđeni su samo instalirani pluginovi.
+
+**Mapa grafa (Bird View)** u donjem desnom uglu prikazuje ceo graf u istom
+rasporedu kao Main View. Plavi pravougaonik označava trenutno vidljivo područje
+i prati pomeranje i zumiranje platna. Mapa se osvežava i pri prevlačenju
+čvorova ili promeni razmaka. Na praznom grafu nije prikazana.
 
 ## Napomene
 

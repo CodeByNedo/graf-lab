@@ -142,6 +142,24 @@ def select_workspace(request):
 
 
 @require_POST
+def close_workspace(request):
+    app = apps.get_app_config("graf_lab_web")
+    workspace_id = request.POST.get("workspace", "")
+    with app.lock:
+        try:
+            app.manager.delete_workspace(workspace_id)
+        except ValueError:
+            sources, visualizers, error = _discover_plugins()
+            return _render_page(
+                request, app, sources, visualizers,
+                error=error or "Izabrani radni prostor ne postoji.", status=400,
+            )
+        app.workspace_names.pop(workspace_id, None)
+        app.workspace_visualizers.pop(workspace_id, None)
+    return redirect("graf_lab_web:index")
+
+
+@require_POST
 def change_visualizer(request):
     app = apps.get_app_config("graf_lab_web")
     sources, visualizers, error = _discover_plugins()

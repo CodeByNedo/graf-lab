@@ -78,6 +78,7 @@
                 })
                 .on("zoom", event => {
                     viewport.attr("transform", event.transform);
+                    context.changes.call("view");
                 });
 
             svg.call(zoomBehavior);
@@ -192,6 +193,7 @@
 
         const nodes = graph.nodes.map(node => ({ ...node }));
         const edges = graph.edges.map(edge => ({ ...edge }));
+        const changes = d3.dispatch("draw", "view");
         GrafLabGeometry.prepareEdges(edges);
         let spacing = 100;
 
@@ -303,6 +305,7 @@
             edgeLabels
                 .attr("x", edge => (edge.source.x + edge.target.x) / 2)
                 .attr("y", edge => (edge.source.y + edge.target.y) / 2 - 5);
+            changes.call("draw");
         }
         simulation.on("tick", draw);
 
@@ -341,6 +344,7 @@
                 svg.call(context.zoomBehavior.transform, transform);
             } else {
                 viewport.attr("transform", transform);
+                changes.call("view");
             }
         }
 
@@ -351,6 +355,7 @@
             simulation,
             config,
             nodes,
+            changes,
             fit,
             setSpacing(value) {
                 if (!Number.isFinite(value) || value <= 0) {
